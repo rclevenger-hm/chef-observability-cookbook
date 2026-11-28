@@ -26,3 +26,12 @@ groups:
         labels: {severity: warning}
         annotations:
           summary: 'Chef has not completed within two hours on {{ $labels.instance }}'
+      - alert: ChefClientMetricsMissing
+        expr: |
+          (up{job="node",chef_metrics_expected="true"} == 1)
+          unless on (job, instance) chef_client_last_run_timestamp_seconds{job="node"}
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: 'Chef run metrics missing on {{ $labels.instance }}'
+          description: 'Exporter is healthy. Check Chef handler registration, the run schedule and the textfile collector path.'

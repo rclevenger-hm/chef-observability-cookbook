@@ -33,7 +33,16 @@ keys into an issue or disable sensitive output to debug authentication.
 Ensure `observability::chef_metrics` is on the run list, Chef runs on a schedule, the
 textfile directory matches the exporter flag, and the file is readable by `node_exporter`.
 The handler records unsuccessful runs after it has been enabled. Failures before handler
-registration are detected by the stale timestamp alert, not a fresh failure metric.
+registration are detected by the stale timestamp alert if a previous run wrote a
+timestamp.
+
+For targets which are expected to export Chef run metrics, set the Prometheus
+file-discovery target label `chef_metrics_expected: "true"` (or pass
+`labels('chef_metrics_expected' => 'true')` to `observability_prometheus_scrape`).
+The `ChefClientMetricsMissing` example alert fires after 15 minutes when a
+target in the `node` scrape job is healthy but has no Chef run timestamp.
+Opt in only after the handler and collector are configured; exporter-only
+targets are not alerted and unreachable exporters are handled by `HostExporterDown`.
 
 ## Remove an integration
 

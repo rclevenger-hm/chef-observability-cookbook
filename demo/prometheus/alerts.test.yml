@@ -40,3 +40,33 @@ tests:
       - eval_time: 6m
         alertname: ChefClientFailed
         exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'up{job="node",instance="missing:9100",chef_metrics_expected="true"}'
+        values: '1+0x25'
+      - series: 'chef_client_last_run_timestamp_seconds{job="node",instance="missing:9100",chef_metrics_expected="true"}'
+        values: '_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 1080+0x7'
+      - series: 'chef_client_last_run_timestamp_seconds{job="backup",instance="missing:9100"}'
+        values: '0+0x25'
+      - series: 'up{job="node",instance="exporter-only:9100"}'
+        values: '1+0x25'
+      - series: 'up{job="node",instance="down:9100",chef_metrics_expected="true"}'
+        values: '0+0x25'
+      - series: 'up{job="node",instance="present:9100",chef_metrics_expected="true"}'
+        values: '1+0x25'
+      - series: 'chef_client_last_run_timestamp_seconds{job="node",instance="present:9100",chef_metrics_expected="true"}'
+        values: '0+0x25'
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: ChefClientMetricsMissing
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: ChefClientMetricsMissing
+        exp_alerts:
+          - exp_labels: {job: node, instance: 'missing:9100', chef_metrics_expected: 'true', severity: warning}
+            exp_annotations:
+              summary: 'Chef run metrics missing on missing:9100'
+              description: 'Exporter is healthy. Check Chef handler registration, the run schedule and the textfile collector path.'
+      - eval_time: 20m
+        alertname: ChefClientMetricsMissing
+        exp_alerts: []
