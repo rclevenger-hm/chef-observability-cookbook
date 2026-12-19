@@ -13,6 +13,8 @@ uses a read-only root filesystem, and runs as `node_exporter`.
 
 Prometheus discovers `exporter:9100` through JSON file discovery. Grafana provisions the
 same dashboard file shipped by the cookbook. Its datasource UID is stable (`prometheus`).
+The smoke check verifies that the dashboard uses that datasource and that a query
+through Grafana returns host metrics for the same healthy exporter as Prometheus.
 The Chef demo recipe additionally exercises generation of discovery JSON and dashboard
 installation during the image build; Compose mounts the corresponding repository assets.
 
