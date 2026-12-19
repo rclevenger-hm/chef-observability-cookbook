@@ -59,6 +59,8 @@ jobs:
       GRAFANA_ADMIN_PASSWORD: ci-only-random-demo-password
     steps:
       - uses: actions/checkout@v7
+      - name: Test the demo readiness check
+        run: python3 -m unittest discover -s scripts -p test_check_demo.py
       - name: Build Chef-converged exporter
         run: docker compose -f demo/compose.yaml build
       - name: Validate Prometheus config and alert rules
