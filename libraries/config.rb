@@ -1,3 +1,4 @@
+require 'ipaddr'
 require 'json'
 require 'uri'
 
@@ -23,8 +24,16 @@ module Observability
 
     def endpoint!(value)
       single_line!(value, 'endpoint')
-      match = /\A(?:[a-zA-Z0-9_.-]+|\[[a-fA-F0-9:]+\]):([0-9]{1,5})\z/.match(value)
-      raise ArgumentError, 'endpoint must be host:port (1-65535)' unless match && (1..65535).cover?(match[1].to_i)
+      match = /\A([a-zA-Z0-9_.-]+|\[[a-fA-F0-9:.]+\]):([0-9]{1,5})\z/.match(value)
+      raise ArgumentError, 'endpoint must be host:port (1-65535)' unless match && (1..65535).cover?(match[2].to_i)
+      host = match[1]
+      if host.start_with?('[')
+        begin
+          raise ArgumentError, 'bracketed endpoint must be an IPv6 address' unless IPAddr.new(host[1...-1]).ipv6?
+        rescue IPAddr::InvalidAddressError
+          raise ArgumentError, 'bracketed endpoint must be an IPv6 address'
+        end
+      end
       value
     end
 

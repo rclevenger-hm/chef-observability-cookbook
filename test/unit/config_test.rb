@@ -14,6 +14,22 @@ class ConfigTest < Minitest::Test
     end
   end
 
+  def test_endpoints_validate_bracketed_ipv6_syntax
+    %w([2001:db8::1]:9100 [::]:9997 [::ffff:192.0.2.1]:9100).each do |value|
+      assert_equal value, C.endpoint!(value)
+    end
+    %w([abcd]:9100 [::::]:9100 [2001:db8::1::2]:9100 [12345::1]:9100 [192.0.2.1]:9100 [::ffff:999.0.2.1]:9100).each do |value|
+      assert_raises(ArgumentError, value) { C.endpoint!(value) }
+    end
+  end
+
+  def test_splunk_rejects_invalid_ipv6_receiver_before_configuration
+    assert_raises(ArgumentError) do
+      C.splunk(servers: ['[2001:db8::1::2]:9997'], monitors: [], ca_file: '/etc/ca.pem', server_names: ['splunk.test'])
+    end
+    assert C.splunk(servers: ['[2001:db8::1]:9997'], monitors: [], ca_file: '/etc/ca.pem', server_names: ['splunk.test'])
+  end
+
   def test_artifacts_require_https_without_embedded_credentials
     assert_equal 'https://example.test/agent.deb', C.https_url!('https://example.test/agent.deb')
     %w(http://example.test/a https://user:secret@example.test/a file:///tmp/a).each do |v|
